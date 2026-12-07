@@ -62,6 +62,7 @@ class SendServiceTest extends TestCase {
 	private Participant&MockObject $participant;
 	private ?Account $account;
 	private bool $encrypted = false;
+	private string $encryptionAlgorithm = 'm.megolm.v1.aes-sha2';
 	private array $powerLevels = [];
 	/** @var array<string, EventMap> */
 	private array $eventMaps = [];
@@ -118,6 +119,7 @@ class SendServiceTest extends TestCase {
 			'room_id' => 23,
 			'matrix_room_id' => '!room:example.org',
 			'encrypted' => $this->encrypted,
+			'encryption_algorithm' => $this->encrypted ? $this->encryptionAlgorithm : null,
 			'power_levels' => $this->powerLevels !== [] ? json_encode($this->powerLevels) : null,
 			'creator' => '@carol:example.org',
 		]));
@@ -318,6 +320,17 @@ class SendServiceTest extends TestCase {
 	public function testEncryptedRoomWithoutEncryptionIsRefused(): void {
 		$this->encrypted = true;
 		$this->cryptoService->method('isAvailable')->willReturn(false);
+
+		$this->expectExceptionObject(new SendException('encrypted', 400));
+		$this->service->sendMessage($this->room, $this->participant, 'Hi', null, '', false);
+	}
+
+	public function testEncryptedRoomWithUnknownAlgorithmIsRefused(): void {
+		$this->encrypted = true;
+		$this->encryptionAlgorithm = 'm.megolm.v2.unknown';
+		$this->cryptoService->method('isAvailable')->willReturn(true);
+		$this->cryptoService->expects(self::never())->method('encryptRoomEvent');
+		$this->chatManager->expects(self::never())->method('sendMessage');
 
 		$this->expectExceptionObject(new SendException('encrypted', 400));
 		$this->service->sendMessage($this->room, $this->participant, 'Hi', null, '', false);

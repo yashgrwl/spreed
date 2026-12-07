@@ -351,7 +351,7 @@ class SendService {
 		} catch (DoesNotExistException) {
 			throw new SendException('message', Http::STATUS_NOT_FOUND);
 		}
-		if ($matrixRoom->getEncrypted() && !$this->cryptoService->isAvailable()) {
+		if ($matrixRoom->getEncrypted() && (!$this->cryptoService->isAvailable() || !$matrixRoom->canSend())) {
 			throw new SendException('encrypted', Http::STATUS_BAD_REQUEST);
 		}
 
@@ -490,7 +490,7 @@ class SendService {
 		} catch (DoesNotExistException) {
 			throw new SendException('message', Http::STATUS_NOT_FOUND);
 		}
-		if ($sendsEvents && $matrixRoom->getEncrypted() && !$this->cryptoService->isAvailable()) {
+		if ($sendsEvents && $matrixRoom->getEncrypted() && (!$this->cryptoService->isAvailable() || !$matrixRoom->canSend())) {
 			throw new SendException('encrypted', Http::STATUS_BAD_REQUEST);
 		}
 
