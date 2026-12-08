@@ -246,7 +246,6 @@ export const useUploadStore = defineStore('upload', () => {
 			}
 		}
 		uploads[uploadId].files[index] = {
-			// @ts-expect-error: Type File is not assignable to type
 			file,
 			status: 'initialised',
 			totalSize: file.size,
@@ -488,14 +487,12 @@ export const useUploadStore = defineStore('upload', () => {
 
 		const referenceId = uploadedFile.temporaryMessage.referenceId
 		try {
-			// @ts-expect-error: UploadFile.file is a custom type, not a File
 			const compressed = await initCompressImage(referenceId, currentFile)
 			if (!compressed) {
 				// Compression was not beneficial, the original file is kept
 				return null
 			}
 
-			// @ts-expect-error: UploadFile.file is a custom type, not a File
 			uploads[uploadId].files[index].file = compressed
 			uploads[uploadId].files[index].totalSize = compressed.size
 
@@ -730,7 +727,6 @@ export const useUploadStore = defineStore('upload', () => {
 			try {
 				markFileAsUploading({ uploadId, index })
 				const uploader = getUploader()
-				// @ts-expect-error: UploadFile.file is a custom type, not a File
 				await uploader.upload(uploadedFile.sharePath!, currentFile)
 				markFileAsSuccessUpload({ uploadId, index })
 			} catch (exception) {

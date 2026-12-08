@@ -752,13 +752,7 @@ export type {
 // Files upload helper types
 // FIXME might change or be reworked with fileUploadStore migration
 export type UploadFile = {
-	file: File & {
-		name: string
-		type: string
-		size: number
-		lastModified?: number
-		webkitRelativePath?: string
-	}
+	file: globalThis.File
 	sharePath?: string
 	status?: string
 	talkMetaData?: string
