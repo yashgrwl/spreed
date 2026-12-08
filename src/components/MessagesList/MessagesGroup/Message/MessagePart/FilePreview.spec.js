@@ -516,6 +516,7 @@ describe('FilePreview.vue', () => {
 		beforeEach(() => {
 			props.isUploadEditor = true
 		})
+
 		test('emits event when clicking remove button when inside upload editor', async () => {
 			const wrapper = mountFilePreview()
 
@@ -534,6 +535,30 @@ describe('FilePreview.vue', () => {
 			await wrapper.trigger('keydown.enter')
 
 			expect(wrapper.emitted().removeFile).toBeUndefined()
+		})
+
+		test('opens the staged files in the Viewer instead of removing the file', async () => {
+			const stagedFile = new File(['content'], 'test.jpg', { type: 'image/jpeg' })
+			props.file.uploadId = 'upload-id'
+			props.referenceId = 'reference-id'
+			canView.mockReturnValue(true)
+			window.URL.createObjectURL.mockReturnValue('blob:https://localhost/staged')
+			vi.spyOn(uploadStore, 'getInitialisedUploads').mockReturnValue([
+				['0', { file: stagedFile, status: 'initialised', temporaryMessage: { referenceId: 'reference-id' } }],
+			])
+
+			const wrapper = mountFilePreview()
+
+			await wrapper.find('img').trigger('load')
+			await wrapper.trigger('click')
+
+			expect(wrapper.emitted().removeFile).toBeUndefined()
+			expect(uploadStore.getInitialisedUploads).toHaveBeenCalledWith('upload-id')
+			const [nodes, node] = getViewer().open.mock.calls[0]
+			expect(nodes).toHaveLength(1)
+			expect(node).toBe(nodes[0])
+			expect(node.displayname).toBe('test.jpg')
+			expect(node.source).toBe('blob:https://localhost/staged')
 		})
 	})
 })
