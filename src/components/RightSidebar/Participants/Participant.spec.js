@@ -922,6 +922,7 @@ describe('ParticipantItem.vue', () => {
 				}
 				callParticipantCollection.callParticipantModels.push(model)
 				vi.spyOn(useIsInCallModule, 'useIsInCall').mockReturnValue(ref(true))
+				participant.inCall = PARTICIPANT.CALL_FLAG.IN_CALL | PARTICIPANT.CALL_FLAG.WITH_AUDIO
 			})
 
 			afterEach(() => {
@@ -953,6 +954,18 @@ describe('ParticipantItem.vue', () => {
 			test('does not show mute action when moderator is not in the call', () => {
 				conversation.participantType = PARTICIPANT.TYPE.MODERATOR
 				vi.mocked(useIsInCallModule.useIsInCall).mockReturnValue(ref(false))
+				expect(findNcActionButton(mountParticipant(participant), 'Mute').exists()).toBeFalsy()
+			})
+
+			test('does not show mute action when participant is not in the call', () => {
+				conversation.participantType = PARTICIPANT.TYPE.MODERATOR
+				participant.inCall = PARTICIPANT.CALL_FLAG.DISCONNECTED
+				expect(findNcActionButton(mountParticipant(participant), 'Mute').exists()).toBeFalsy()
+			})
+
+			test('does not show mute action for phone participants', () => {
+				conversation.participantType = PARTICIPANT.TYPE.MODERATOR
+				participant.actorType = ATTENDEE.ACTOR_TYPE.PHONES
 				expect(findNcActionButton(mountParticipant(participant), 'Mute').exists()).toBeFalsy()
 			})
 

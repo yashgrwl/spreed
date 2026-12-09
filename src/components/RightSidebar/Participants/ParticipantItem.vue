@@ -932,6 +932,8 @@ export default {
 		canForceMute() {
 			return !this.isSelf
 				&& this.isInCall
+				&& !this.isPhoneActor
+				&& this.participant.inCall !== PARTICIPANT.CALL_FLAG.DISCONNECTED
 				&& [PARTICIPANT.TYPE.OWNER, PARTICIPANT.TYPE.MODERATOR].includes(this.currentParticipant.participantType)
 		},
 
